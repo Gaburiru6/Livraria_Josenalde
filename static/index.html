@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Livraria do Professor</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1 id="store-title">Livraria do Professor</h1>
+        <p>Escolha um livro disponível e informe seu nome para reservá-lo.</p>
+      </div>
+      <div class="topbar-actions">
+        <a href="/admin" class="btn btn-secondary">Área do Professor</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="feedback" class="alert hidden" role="status"></div>
+
+    <div class="controls">
+      <input
+        type="search"
+        id="search-input"
+        class="search-input"
+        placeholder="Buscar por título ou autor..."
+        aria-label="Buscar por título ou autor"
+      >
+      <div class="filter-tabs" role="tablist" aria-label="Filtrar por status">
+        <button type="button" class="tab-btn active" data-filter="all">Todos</button>
+        <button type="button" class="tab-btn" data-filter="available">Disponíveis</button>
+        <button type="button" class="tab-btn" data-filter="reserved">Reservados</button>
+        <button type="button" class="tab-btn" data-filter="sold">Vendidos</button>
+      </div>
+    </div>
+
+    <section id="books-grid" class="books-grid" aria-live="polite"></section>
+    <div id="empty-state" class="empty-state hidden">
+      Nenhum livro encontrado com esse filtro.
+    </div>
+  </main>
+
+  <div id="reserve-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-book-title">
+    <div class="modal-card">
+      <h2>Reservar livro</h2>
+      <p id="modal-book-title" class="modal-subtitle"></p>
+
+      <div id="modal-error" class="alert alert-error hidden"></div>
+
+      <form id="reserve-form">
+        <div class="form-group">
+          <label for="student-name">Seu nome completo *</label>
+          <input
+            type="text"
+            id="student-name"
+            name="name"
+            required
+            maxlength="120"
+            placeholder="Ex.: Maria Silva"
+            autocomplete="name"
+          >
+        </div>
+        <div class="form-group">
+          <label for="student-contact">Contato ou turma (opcional, visível só ao professor)</label>
+          <input
+            type="text"
+            id="student-contact"
+            name="contact"
+            maxlength="120"
+            placeholder="Ex.: (84) 99999-0000 ou Turma B"
+          >
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="cancel-modal-btn" class="btn btn-secondary">Cancelar</button>
+          <button type="submit" id="confirm-reserve-btn" class="btn btn-primary">Confirmar reserva</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/store.js" defer></script>
+</body>
+</html>

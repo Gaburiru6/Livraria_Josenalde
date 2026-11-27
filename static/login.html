@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login do Professor</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main class="login-wrapper">
+    <section class="card login-card">
+      <h1>Área do Professor</h1>
+      <p class="modal-subtitle">Entre com suas credenciais para gerenciar os livros.</p>
+
+      <div id="login-error" class="alert alert-error hidden" role="alert"></div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="username">Usuário</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            required
+            autocomplete="username"
+            autofocus
+          >
+        </div>
+        <div class="form-group">
+          <label for="password">Senha</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            required
+            autocomplete="current-password"
+          >
+        </div>
+        <div class="modal-actions">
+          <a href="/" class="btn btn-secondary">Voltar à vitrine</a>
+          <button type="submit" id="login-submit" class="btn btn-primary">Entrar</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+      const form = document.getElementById("login-form");
+      const errBox = document.getElementById("login-error");
+      const submitBtn = document.getElementById("login-submit");
+
+      form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        errBox.classList.add("hidden");
+        submitBtn.disabled = true;
+
+        const username = document.getElementById("username").value;
+        const password = document.getElementById("password").value;
+
+        try {
+          const res = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username: username, password: password }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            errBox.textContent = data.error || "Falha ao entrar.";
+            errBox.classList.remove("hidden");
+            return;
+          }
+          window.location.href = "/admin";
+        } catch (_err) {
+          errBox.textContent = "Erro de conexão ao autenticar.";
+          errBox.classList.remove("hidden");
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

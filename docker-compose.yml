@@ -1,0 +1,20 @@
+services:
+  livraria:
+    build: .
+    container_name: livraria_josenalde
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      PORT: "8000"
+      DB_PATH: "/app/data/livraria.db"
+      STORE_TITLE: "${STORE_TITLE:-Livraria do Prof. Josenalde}"
+      ADMIN_USER: "${ADMIN_USER:-professor}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-troque-esta-senha}"
+      SECRET_KEY: "${SECRET_KEY:-}"
+      COOKIE_SECURE: "${COOKIE_SECURE:-false}"
+    volumes:
+      - livraria_data:/app/data
+
+volumes:
+  livraria_data:

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel do Professor</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1 id="store-title">Painel do Professor</h1>
+        <p>Gerencie livros, preços, reservas e vendas.</p>
+      </div>
+      <div class="topbar-actions">
+        <a href="/" class="btn btn-secondary">Ver vitrine</a>
+        <button type="button" id="logout-btn" class="btn btn-secondary">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="admin-feedback" class="alert hidden" role="status"></div>
+
+    <section class="stats-grid" aria-label="Resumo">
+      <div class="card stat-card">
+        <div class="stat-label">Disponíveis</div>
+        <div id="stat-available" class="stat-value">0</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-label">Reservados</div>
+        <div id="stat-reserved" class="stat-value">0</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-label">Vendidos</div>
+        <div id="stat-sold" class="stat-value">0</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-label">Total em vendas</div>
+        <div id="stat-revenue" class="stat-value">R$ 0,00</div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom: 20px;">
+      <h2 style="margin: 0 0 14px; font-size: 1.12rem;">Adicionar novo livro</h2>
+      <form id="add-book-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="new-title">Título *</label>
+            <input type="text" id="new-title" required maxlength="200" placeholder="Ex.: Cálculo Vol. 1">
+          </div>
+          <div class="form-group">
+            <label for="new-author">Autor *</label>
+            <input type="text" id="new-author" required maxlength="150" placeholder="Ex.: James Stewart">
+          </div>
+          <div class="form-group">
+            <label for="new-price">Preço (R$) *</label>
+            <input type="text" id="new-price" required placeholder="Ex.: 85,00">
+          </div>
+          <div class="form-group">
+            <label for="new-desc">Observação / Estado (opcional)</label>
+            <input type="text" id="new-desc" maxlength="500" placeholder="Ex.: 8ª ed., ótimo estado">
+          </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; margin-top: 6px;">
+          <button type="submit" id="add-book-btn" class="btn btn-primary">Adicionar livro</button>
+        </div>
+      </form>
+    </section>
+
+    <div class="controls">
+      <input
+        type="search"
+        id="admin-search"
+        class="search-input"
+        placeholder="Filtrar por título, autor ou aluno..."
+        aria-label="Filtrar livros"
+      >
+      <div class="filter-tabs" role="tablist" aria-label="Filtrar por status">
+        <button type="button" class="tab-btn active" data-filter="all">Todos</button>
+        <button type="button" class="tab-btn" data-filter="reserved">Reservados</button>
+        <button type="button" class="tab-btn" data-filter="available">Disponíveis</button>
+        <button type="button" class="tab-btn" data-filter="sold">Vendidos</button>
+      </div>
+    </div>
+
+    <section id="admin-books-list" class="admin-list" aria-live="polite"></section>
+    <div id="admin-empty" class="empty-state hidden">
+      Nenhum livro cadastrado ainda.
+    </div>
+  </main>
+
+  <!-- Modal Editar Livro / Alterar Preço -->
+  <div id="edit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="edit-modal-heading">
+    <div class="modal-card">
+      <h2 id="edit-modal-heading">Editar livro / Alterar preço</h2>
+      <p class="modal-subtitle">Atualize as informações desejadas.</p>
+      <div id="edit-error" class="alert alert-error hidden"></div>
+      <form id="edit-form">
+        <div class="form-group">
+          <label for="edit-title">Título *</label>
+          <input type="text" id="edit-title" required maxlength="200">
+        </div>
+        <div class="form-group">
+          <label for="edit-author">Autor *</label>
+          <input type="text" id="edit-author" required maxlength="150">
+        </div>
+        <div class="form-group">
+          <label for="edit-price">Preço (R$) *</label>
+          <input type="text" id="edit-price" required>
+        </div>
+        <div class="form-group">
+          <label for="edit-desc">Observação / Estado</label>
+          <input type="text" id="edit-desc" maxlength="500">
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="edit-cancel-btn" class="btn btn-secondary">Cancelar</button>
+          <button type="submit" id="edit-save-btn" class="btn btn-primary">Salvar alterações</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Marcar como Vendido -->
+  <div id="sell-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sell-modal-heading">
+    <div class="modal-card">
+      <h2 id="sell-modal-heading">Marcar livro como vendido</h2>
+      <p id="sell-book-summary" class="modal-subtitle"></p>
+      <div id="sell-error" class="alert alert-error hidden"></div>
+      <form id="sell-form">
+        <div class="form-group">
+          <label for="sell-buyer">Nome do comprador (opcional)</label>
+          <input type="text" id="sell-buyer" maxlength="120" placeholder="Ex.: Maria Silva">
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="sell-cancel-btn" class="btn btn-secondary">Cancelar</button>
+          <button type="submit" id="sell-confirm-btn" class="btn btn-success">Confirmar venda</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Confirmar Exclusão -->
+  <div id="delete-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-heading">
+    <div class="modal-card">
+      <h2 id="delete-modal-heading">Apagar livro</h2>
+      <p id="delete-book-summary" class="modal-subtitle"></p>
+      <div class="modal-actions">
+        <button type="button" id="delete-cancel-btn" class="btn btn-secondary">Cancelar</button>
+        <button type="button" id="delete-confirm-btn" class="btn btn-danger">Apagar definitivamente</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/admin.js" defer></script>
+</body>
+</html>
